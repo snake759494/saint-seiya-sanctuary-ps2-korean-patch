@@ -1,0 +1,7 @@
+gametitle=Saint Seiya The Sanctuary [NTSC-J] (SLPS-25476) Korean Patch v1.0
+
+[Widescreen 16:9]
+gsaspectratio=16:9
+description=Widescreen Hack (Korean patch CRC 8CCB5C76, from PCSX2 official SLPS-25476_7970F63C)
+
+patch=1,EE,0015e300,word,3c033f40

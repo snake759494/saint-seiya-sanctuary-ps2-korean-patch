@@ -67,5 +67,14 @@ def main():
     import images
     images.apply(mods)
     print('text',stat,'hangul',len(chars),'mods',len(mods))
-    if '--noiso' not in sys.argv: isobuild.build(mods,bytes(elf))
+    if '--noiso' not in sys.argv:
+        isobuild.build(mods,bytes(elf))
+        # 동영상(같은 크기로 다시 다중화한 SFD)을 원래 자리에 덮어쓰기
+        import isols
+        for p,a,sz,_ in isols.files(isobuild.OUT):
+            n=p.split('/')[-1].split(';')[0]; f=f'{ROOT}/work/mv/ko/{n}'
+            if os.path.exists(f):
+                d=open(f,'rb').read(); assert len(d)==sz,n
+                with open(isobuild.OUT,'r+b') as o: o.seek(a*2048); o.write(d)
+                print('movie',n)
 if __name__=='__main__': main()

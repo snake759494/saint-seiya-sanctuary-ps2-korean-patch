@@ -1,0 +1,26 @@
+{
+ "src": {
+  "size": 1585217536,
+  "md5": "3be9cdf5f83e34dc48fad5972683228a",
+  "sha1": "f7009062d4a685a4adbd313fc7f79e1ad058652a",
+  "sha256": "e9ee86434e97afb720db750ea3b54cdddc0827ffd721c931d1e92f12cd8fc529"
+ },
+ "out": {
+  "size": 1585217536,
+  "md5": "e88e440092c43a837b8df38395e2bcf1",
+  "sha1": "4339d02addd6d3587aa28e845f3ec8e99acad0f4",
+  "sha256": "5ad3a85d966672c73a48f5e8c9394a97fee48c24d7eabd56e41aa33aa1c62191"
+ },
+ "patch": {
+  "size": 13645979,
+  "md5": "40b712f44ae3f18637f0840076ac64ef",
+  "sha1": "ee0b8e73722e272eab94edfe7777b3a0676ef1ac",
+  "sha256": "d0ae55a2c66a2bb41be346cbd5706382ef985e7a09d4ef530627ffd57348970e"
+ },
+ "pnach": {
+  "size": 246,
+  "md5": "68f06abb0595e815b3fa2cba75c6662b",
+  "sha1": "cd596f329402587ccb0c7c36fc3286c43b495de2",
+  "sha256": "8a219ec73cb664f51c816ccad3ae924a919a1da5f566102ff733809e8e34282c"
+ }
+}

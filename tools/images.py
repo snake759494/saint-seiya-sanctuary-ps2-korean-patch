@@ -185,10 +185,8 @@ def apply(mods, preview=False):
     # 12) 타이틀 로고
     for nm in ('title_a_jp.tpl', 'title_b_jp.tpl', 'title_c_jp.tpl'):
         i = find(nm)
-        edit(i, [1], lambda tb: logo(tb, [(None, '세인트|세이야', 'gothic')]))
-        edit(i, [2], lambda tb: logo(tb, [((34, 110, 270, 164), '성역 12궁편', 'serif')]))
-    edit(find('resident_jp.tpl'), [0], lambda tb: logo(tb, [((20, 4, 190, 76), '세인트|세이야', 'gothic'),
-                                                            ((22, 80, 186, 120), '성역 12궁편', 'serif')]))
+        edit(i, [2], lambda tb: caption(tb, 151, 199, 14))   # 원본 로고 유지, 아래 작은 한글 자막
+    edit(find('resident_jp.tpl'), [0], lambda tb: caption(tb, 104, 139, 12))
     # 13) 타이틀 저작권 표기(작은 글자 → 갈무리체)
     for nm in ('title_a_jp.tpl', 'title_b_jp.tpl', 'title_c_jp.tpl'):
         edit(find(nm), [3], copyline)
@@ -506,14 +504,34 @@ def photo_text(tb, regs):
     return ie.encode(tb, out), out
 
 
+CAP = '세인트 세이야 성역 12궁편'
+
+
+def cap_img(sz, text=CAP):
+    from PIL import ImageDraw, ImageFont, ImageFilter
+    f = ImageFont.truetype(f'{R}/NanumSquareNeo-dEb.ttf', sz)
+    x0, y0, x1, y1 = ImageDraw.Draw(Image.new('L', (1, 1))).textbbox((0, 0), text, font=f, stroke_width=2)
+    w, h = x1 + 6, y1 + 6
+    im = Image.new('RGBA', (w, h)); sh = Image.new('RGBA', (w, h))
+    ImageDraw.Draw(sh).text((4, 4), text, font=f, fill=(0, 0, 0, 170), stroke_width=3, stroke_fill=(0, 0, 0, 170))
+    im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(1.2)))
+    ImageDraw.Draw(im).text((3, 3), text, font=f, fill=(255, 246, 214, 255), stroke_width=2, stroke_fill=(70, 20, 0, 255))
+    return im
+
+
+def caption(tb, cx, top, sz):
+    """원본 로고는 그대로 두고 아래에 동영상 자막처럼 작은 한글 제목을 얹는다."""
+    im = ie.decode(tb).convert('RGBA'); c = cap_img(sz)
+    im.alpha_composite(c, (int(cx - c.width / 2), min(top, im.height - c.height)))
+    return ie.encode(tb, im), im
+
+
 def storylogo(tb):
     """스토리 선택 배경 로고: 원본 resident 로고 위치를 찾아 한글 로고로 덮음"""
     im = ie.decode(tb).convert('RGBA'); W, H = im.size
     a = np.array(im).astype(np.float32)
     rb = raw(find('resident_jp.tpl'))
     lo = np.array(ie.decode(ie.get(rb, [0])).convert('RGBA')).astype(np.float32)
-    _, kim = logo(ie.get(rb, [0]), [((20, 4, 190, 76), '세인트|세이야', 'gothic'), ((22, 80, 186, 120), '성역 12궁편', 'serif')])
-    ko = np.array(kim).astype(np.float32)
     gray = cv2.cvtColor(a[..., :3].astype(np.uint8), cv2.COLOR_RGB2GRAY)
     best = None
     for s in np.arange(1.0, 2.6, 0.05):
@@ -530,17 +548,9 @@ def storylogo(tb):
     v, s, (px, py) = best
     w, h = int(lo.shape[1] * s), int(lo.shape[0] * s)
     t = cv2.resize(lo, (w, h), interpolation=cv2.INTER_AREA)
-    k = cv2.resize(ko, (w, h), interpolation=cv2.INTER_AREA)
-    # 한자 부분(상단 두 줄)만 지움: 원본 로고에서 한글로 바뀐 픽셀
-    diff = (np.abs(t - cv2.resize(ko, (w, h), interpolation=cv2.INTER_AREA)).sum(2) > 30) & ((t[..., 3] > 60) | (k[..., 3] > 60))
-    er = np.zeros((H, W), np.uint8)
-    sub = er[py:py + h, px:px + w]; sub[diff] = 255
-    er = cv2.dilate(er, np.ones((5, 5), np.uint8))
-    rgb = cv2.inpaint(np.ascontiguousarray(a[..., :3].astype(np.uint8)), er, 6, cv2.INPAINT_TELEA)
-    out = Image.fromarray(np.dstack([rgb, a[..., 3].astype(np.uint8)]), 'RGBA')
-    kk = Image.fromarray(np.clip(k, 0, 255).astype(np.uint8), 'RGBA')
-    ka = np.array(kk); ka[..., 3] = (ka[..., 3] * (diff | (k[..., 3] > 0) & (t[..., 3] < 60) | diff).astype(np.uint8)).astype(np.uint8)
-    out.alpha_composite(Image.fromarray(ka, 'RGBA'), (px, py))
+    out = Image.fromarray(a.astype(np.uint8), 'RGBA')
+    c = cap_img(max(12, int(12 * s)))
+    out.alpha_composite(c, (int(px + w / 2 - c.width / 2), min(int(py + h - 0.1 * h), H - c.height)))
     print('storylogo', round(float(v), 3), round(float(s), 2), px, py)
     return ie.encode(tb, out), out
 

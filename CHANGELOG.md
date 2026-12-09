@@ -1,5 +1,12 @@
 # 변경 기록
 
+## v1.1 (2026-12-10)
+
+첨부 파일은 `Saint_Seiya_Sanctuary_KO_v1.1.xdelta`와 `SLPS-25476_8CCB5C76.pnach`(v1.0과 같음).
+
+- 타이틀 화면·스토리 선택·로고 그림은 원본 로고를 되살리고, 가리지 않게 아래에 작은 한글 제목 자막을 넣음.
+- 오프닝 동영상 로고 장면에 「세인트 세이야」 자막(로고 구간만 다시 인코딩, `tools/movlogo.py`).
+
 ## v1.0 (2026-12-10)
 
 첫 GitHub 공개 릴리즈. 첨부 파일은 `Saint_Seiya_Sanctuary_KO_v1.0.xdelta`와 `SLPS-25476_8CCB5C76.pnach`.
